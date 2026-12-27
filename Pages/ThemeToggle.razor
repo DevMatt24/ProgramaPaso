@@ -2,7 +2,16 @@
 
 <button class="mute theme-btn" @onclick="Toggle"
         aria-label="@(_dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro")"
-        title="@(_dark ? "Tema claro" : "Tema oscuro")">@(_dark ? "☀️" : "🌙")</button>
+        title="@(_dark ? "Tema claro" : "Tema oscuro")">
+    @if (_dark)
+    {
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 100 8 4 4 0 000-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>
+    }
+    else
+    {
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A8 8 0 019 4a8 8 0 1011 11z"/></svg>
+    }
+</button>
 
 @code {
     private bool _dark;
