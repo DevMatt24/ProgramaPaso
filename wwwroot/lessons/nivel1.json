@@ -1,0 +1,33 @@
+{
+  "titulo": "Variables, tipos y operadores",
+  "partes": [
+    {
+      "titulo": "¿Qué es una variable?",
+      "texto": "Es un espacio con nombre para guardar un dato que puede cambiar. Se declara con un tipo, un nombre y un valor.",
+      "codigo": "int puntos = 10;\npuntos = 15;   // ahora vale 15"
+    },
+    {
+      "titulo": "Tipos de datos",
+      "texto": "El tipo indica qué se puede guardar.",
+      "codigo": "int edad = 20;          // entero\ndouble precio = 3.14;   // con decimales\nstring nombre = \"Ana\";  // texto\nchar letra = 'A';       // un carácter\nbool activo = true;     // true o false"
+    },
+    {
+      "titulo": "Constantes",
+      "texto": "Una constante no puede cambiar después de declararla.",
+      "codigo": "const int Maximo = 100;"
+    },
+    {
+      "titulo": "Operadores",
+      "texto": "Sirven para calcular (+ - * / %) y comparar (== != < >). El % da el resto. La división entre enteros descarta los decimales.",
+      "codigo": "int a = 7 / 2;      // 3\nint b = 7 % 2;      // 1\nbool c = a == 3;    // true\na += 2;             // a vale 5"
+    },
+    {
+      "titulo": "Expresiones",
+      "texto": "Primero van los paréntesis, después * / % y al final + y -.",
+      "codigo": "int x = 2 + 3 * 4;     // 14\nint y = (2 + 3) * 4;   // 20"
+    }
+  ],
+  "error": "Confundir = con ==. Un solo = guarda un valor; dos == comparan.",
+  "pregunta": "¿cuánto vale r en int r = 10 % 4 + 1;?",
+  "respuesta": "Vale 3: el resto de 10 entre 4 es 2, y después se suma 1."
+}

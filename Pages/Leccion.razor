@@ -1,0 +1,52 @@
+@page "/leccion/{Level:int}"
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<PageTitle>ProgramaPaso · Lección</PageTitle>
+
+<div class="screen">
+    <header class="q-head">
+        <div class="bar"><a class="back" href="" aria-label="Volver al inicio">‹</a></div>
+        <h1 class="prompt">@(_lesson?.Titulo ?? (_missing ? "Lección en preparación" : "Cargando…"))</h1>
+    </header>
+
+    <div class="q-body">
+        @if (_lesson is not null)
+        {
+            @foreach (var p in _lesson.Partes)
+            {
+                <section class="review">
+                    <h4>@p.Titulo</h4>
+                    <p>@p.Texto</p>
+                    <pre class="code">@p.Codigo</pre>
+                </section>
+            }
+            <div class="notice"><strong>Error común</strong>@_lesson.Error</div>
+            <details class="statement">
+                <summary>Probá antes de practicar: @_lesson.Pregunta</summary>
+                <p>@_lesson.Respuesta</p>
+            </details>
+        }
+    </div>
+
+    <footer class="q-foot">
+        <a class="cta" href="quiz/@Level">Practicar ahora</a>
+    </footer>
+</div>
+
+@code {
+    [Parameter] public int Level { get; set; }
+    private Lesson? _lesson;
+    private bool _missing;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _lesson = null;
+        _missing = false;
+        try { _lesson = await Http.GetFromJsonAsync<Lesson>($"lessons/nivel{Level}.json"); }
+        catch { _missing = true; }
+    }
+
+    private record Part(string Titulo, string Texto, string Codigo);
+    private record Lesson(string Titulo, List<Part> Partes, string Error, string Pregunta, string Respuesta);
+}
