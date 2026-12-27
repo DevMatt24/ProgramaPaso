@@ -7,14 +7,23 @@
 
 <PageTitle>ProgramaPaso · Aprendé C#</PageTitle>
 
-<div class="screen wide">
-    <header class="q-head">
+<div class="screen dash">
+    <nav class="side" aria-label="Menú principal">
+        <div class="logo" aria-hidden="true">&lt;/&gt;</div>
+        <b>ProgramaPaso</b>
+        <small class="muted">Aprendé C# paso a paso</small>
+        <a class="nav on" href="">🏠 Inicio</a>
+        <a class="nav" href="quiz/@_next">▶️ Continuar nivel</a>
+        @if (_unlocked.Contains(Curriculum.AvailableLevels))
+        {
+            <a class="nav" href="quiz/@Curriculum.AvailableLevels">🏁 Integrador</a>
+        }
+    </nav>
+
+    <main class="main">
         <div class="home-top">
             <div class="avatar" aria-hidden="true">🧑‍💻</div>
-            <div class="home-id">
-                <b>ProgramaPaso</b>
-                <small class="muted">Aprendé C# paso a paso</small>
-            </div>
+            <span class="pill">⭐ @_xp XP</span>
             <ThemeToggle />
             @if (Auth.IsLoggedIn)
             {
@@ -22,16 +31,23 @@
             }
         </div>
 
-        <h1 class="prompt big-title">Seguí tu camino</h1>
+        <section class="hero">
+            <div>
+                <h1>Seguí tu camino</h1>
+                <p>Completá los niveles y mejorá tus habilidades.</p>
+                <a class="hero-btn" href="quiz/@_next">@_ctaText ›</a>
+            </div>
+            <div class="hero-art" aria-hidden="true">&lt;/&gt;</div>
+        </section>
+
         <div class="progress">
             <div class="track" role="progressbar" aria-label="Avance total" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@_percent">
                 <div class="fill" style="width:@(_percent)%"></div>
             </div>
             <b>@_percent%</b>
         </div>
-    </header>
 
-    <div class="q-body home">
+        <h2 class="section">Tus niveles</h2>
         <ol class="levels">
             @foreach (var l in Curriculum.Levels)
             {
@@ -42,67 +58,62 @@
                 var stars = Stars(best);
 
                 <li class="level @cls">
-                    @if (unlocked)
-                    {
-                        <a class="card" href="quiz/@l.Number">
-                            <div class="icon-box" aria-hidden="true">@l.Icon</div>
-                            <div class="level-main">
-                                <div class="level-name"><span>@l.Name</span><span class="chev" aria-hidden="true">›</span></div>
-                                <p class="level-desc">@l.Title</p>
-                                @if (best >= 0)
-                                {
-                                    <div class="level-meta">
-                                        <span class="level-score">@best pts</span>
-                                        <span class="stars" aria-label="@stars de 3 estrellas">@(new string('★', stars))<i>@(new string('★', 3 - stars))</i></span>
-                                    </div>
-                                }
-                                <div class="mini-row">
-                                    <div class="mini"><span style="width:@(Math.Max(best, 0))%"></span></div>
-                                    <small>@(best >= 0 ? $"{best}/100" : "Sin intentos")</small>
-                                </div>
-                            </div>
-                        </a>
-                    }
-                    else
-                    {
-                        <div class="card">
-                            <div class="icon-box" aria-hidden="true">@l.Icon</div>
-                            <div class="level-main">
-                                <div class="level-name"><span>@l.Name</span><span aria-hidden="true">🔒</span></div>
-                                <p class="level-desc">@l.Title</p>
-                                <div class="mini-row">
-                                    <div class="mini"><span style="width:0%"></span></div>
-                                    <small>@(l.Available ? $"Aprobá {PreviousName(l.Number)} con {ProgressService.PassMark}+" : "Pronto")</small>
-                                </div>
+                    <a class="card" href="@(unlocked ? $"quiz/{l.Number}" : null)">
+                        <div class="icon-box" aria-hidden="true">@l.Icon</div>
+                        <div class="level-main">
+                            <div class="level-name"><span>@l.Name</span><span aria-hidden="true">@(unlocked ? "›" : "🔒")</span></div>
+                            <p class="level-desc">@l.Title</p>
+                            <span class="stars" aria-label="@stars de 3 estrellas">@(new string('★', stars))<i>@(new string('★', 3 - stars))</i></span>
+                            <div class="mini-row">
+                                <div class="mini"><span style="width:@(Math.Max(best, 0))%"></span></div>
+                                <small>@(best >= 0 ? $"{best}/100" : unlocked ? "Sin intentos" : l.Available ? $"Aprobá {PreviousName(l.Number)}" : "Pronto")</small>
                             </div>
                         </div>
-                    }
+                    </a>
                 </li>
             }
         </ol>
-    </div>
+        <p class="muted center small">Sacá @ProgressService.PassMark o más para abrir el siguiente nivel.</p>
+    </main>
+
+    <aside class="panel">
+        <section class="box">
+            <h2 class="section">Tu progreso</h2>
+            <div class="ring" style="--p:@_percent; --size:140px">
+                <div class="ring-inner"><b class="big">@_percent%</b></div>
+            </div>
+            <p>⭐ @_xp XP</p>
+            <p>🌟 @_stars estrellas</p>
+            <p>✅ @_passed de @Curriculum.AvailableLevels niveles</p>
+        </section>
+        <section class="box">
+            <h2 class="section">Acción rápida</h2>
+            <a class="cta" href="quiz/@_next">@_ctaText</a>
+        </section>
+    </aside>
 
     <footer class="q-foot">
         <a class="cta" href="quiz/@_next">@_ctaText</a>
-        <div class="live">Sacá @ProgressService.PassMark o más para abrir el siguiente nivel</div>
     </footer>
 </div>
 
 @code {
     private readonly Dictionary<int, int> _best = new();
     private readonly HashSet<int> _unlocked = new();
-    private int _next = 1, _percent;
+    private int _next = 1, _percent, _passed, _xp, _stars;
     private string _ctaText = "Empezar";
 
     protected override async Task OnInitializedAsync()
     {
         int? firstPending = null;
-        int lastUnlocked = 1, passed = 0;
+        int lastUnlocked = 1;
 
         for (int n = 1; n <= Curriculum.AvailableLevels; n++)
         {
             _best[n] = await Progress.GetBestAsync(n);
-            if (_best[n] >= ProgressService.PassMark) passed++;
+            if (_best[n] >= ProgressService.PassMark) _passed++;
+            _xp += Math.Max(_best[n], 0);
+            _stars += Stars(_best[n]);
 
             if (await Progress.IsUnlockedAsync(n))
             {
@@ -112,7 +123,7 @@
             }
         }
 
-        _percent = (int)Math.Round(passed * 100.0 / Curriculum.AvailableLevels);
+        _percent = (int)Math.Round(_passed * 100.0 / Curriculum.AvailableLevels);
         _next = firstPending ?? lastUnlocked;
 
         var name = Curriculum.Levels.First(l => l.Number == _next).Name;
