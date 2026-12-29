@@ -1,0 +1,42 @@
+@page "/glosario"
+
+<PageTitle>ProgramaPaso · Glosario</PageTitle>
+
+<div class="screen">
+    <header class="q-head">
+        <div class="bar"><a class="back" href="" aria-label="Volver al inicio">‹</a></div>
+        <h1 class="prompt">Glosario</h1>
+        <input class="fill-input" placeholder="Buscar una palabra" aria-label="Buscar" @bind="_texto" @bind:event="oninput" />
+    </header>
+    <div class="q-body">
+        @foreach (var (palabra, significado) in Terminos.Where(t => $"{t.Item1} {t.Item2}".Contains(_texto, StringComparison.OrdinalIgnoreCase)))
+        {
+            <details class="statement">
+                <summary>@palabra</summary>
+                <p>@significado</p>
+            </details>
+        }
+    </div>
+</div>
+
+@code {
+    private string _texto = "";
+    private static readonly (string, string)[] Terminos =
+    {
+        ("Variable", "Espacio con nombre que guarda un dato que puede cambiar."),
+        ("Tipo", "Indica qué clase de dato se guarda: int, double, string, bool."),
+        ("Condición", "Expresión que da true o false."),
+        ("Bucle", "Instrucciones que se repiten."),
+        ("Método", "Bloque de código con nombre que se puede reutilizar."),
+        ("Parámetro", "Dato que recibe un método."),
+        ("Vector", "Colección de tamaño fijo de un mismo tipo."),
+        ("Lista", "Colección que puede crecer o achicarse."),
+        ("Diccionario", "Colección de pares clave y valor."),
+        ("Clase", "Molde para crear objetos."),
+        ("Objeto", "Instancia creada a partir de una clase."),
+        ("Constructor", "Método especial que se ejecuta al crear un objeto."),
+        ("Herencia", "Una clase recibe miembros de otra."),
+        ("Interfaz", "Contrato con los métodos que una clase debe tener."),
+        ("Depurar", "Buscar y corregir errores."),
+    };
+}

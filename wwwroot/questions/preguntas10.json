@@ -1,0 +1,108 @@
+[
+ {
+  "id": "col-001",
+  "topic": "Matrices",
+  "level": 10,
+  "prompt": "¿Qué imprime?",
+  "code": "int[,] m = { {5, 6}, {7, 8} };\nConsole.WriteLine(m[0, 1]);",
+  "explanation": "Primero va la fila (0) y después la columna (1).",
+  "options": [
+   "6",
+   "7",
+   "5"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "col-002",
+  "topic": "Matrices",
+  "level": 10,
+  "prompt": "¿Cuántos elementos tiene esta matriz?",
+  "code": "int[,] m = new int[3, 4];",
+  "explanation": "3 filas por 4 columnas.",
+  "options": [
+   "12",
+   "7",
+   "4"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "col-003",
+  "topic": "Listas",
+  "level": 10,
+  "prompt": "Completá para agregar un elemento.",
+  "code": "var l = new List<int>();\nl.___(5);",
+  "explanation": "Add agrega al final.",
+  "type": "fill",
+  "answers": [
+   "Add"
+  ]
+ },
+ {
+  "id": "col-004",
+  "topic": "Listas",
+  "level": 10,
+  "prompt": "¿Qué propiedad dice cuántos elementos hay?",
+  "code": "",
+  "explanation": "En List se usa Count.",
+  "options": [
+   "Count",
+   "Length",
+   "Size"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "col-005",
+  "topic": "Listas",
+  "level": 10,
+  "prompt": "¿Qué imprime?",
+  "code": "var l = new List<int> { 1, 2, 3 };\nl.Remove(2);\nConsole.WriteLine(l[1]);",
+  "explanation": "Al quitar el 2, el 3 pasa al índice 1.",
+  "options": [
+   "3",
+   "2",
+   "1"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "col-006",
+  "topic": "Diccionarios",
+  "level": 10,
+  "prompt": "¿Qué permite hacer un diccionario?",
+  "code": "",
+  "explanation": "Cada clave es única y lleva a un valor.",
+  "options": [
+   "Buscar un valor por su clave",
+   "Ordenar siempre los datos",
+   "Repetir claves"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "col-007",
+  "topic": "Diccionarios",
+  "level": 10,
+  "prompt": "Completá para saber si existe la clave.",
+  "code": "bool hay = notas.___(\"Ana\");",
+  "explanation": "ContainsKey evita un error al leer.",
+  "type": "fill",
+  "answers": [
+   "ContainsKey"
+  ]
+ },
+ {
+  "id": "col-008",
+  "topic": "Listas",
+  "level": 10,
+  "prompt": "Completá el recorrido.",
+  "code": "foreach (var n ___ lista)\n    Console.WriteLine(n);",
+  "explanation": "foreach se escribe con in.",
+  "type": "fill",
+  "answers": [
+   "in"
+  ]
+ }
+]

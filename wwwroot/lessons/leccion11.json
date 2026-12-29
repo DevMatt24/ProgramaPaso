@@ -1,0 +1,23 @@
+{
+ "titulo": "Clases y objetos",
+ "partes": [
+  {
+   "titulo": "Clase y objeto",
+   "texto": "La clase es el molde; el objeto es algo creado con ese molde.",
+   "codigo": "class Alumno\n{\n    public string Nombre = \"\";\n}\n\nvar a = new Alumno();\na.Nombre = \"Ana\";"
+  },
+  {
+   "titulo": "Constructor",
+   "texto": "Se ejecuta al crear el objeto y le da sus datos iniciales.",
+   "codigo": "class Punto\n{\n    public int X;\n    public Punto(int x) { X = x; }\n}"
+  },
+  {
+   "titulo": "Encapsulamiento",
+   "texto": "private protege un dato; se cambia con métodos que controlan los valores.",
+   "codigo": "class Cuenta\n{\n    private int saldo;\n    public void Depositar(int m)\n    {\n        if (m > 0) saldo += m;\n    }\n}"
+  }
+ ],
+ "error": "Usar un objeto que todavía es null, sin haberlo creado con new.",
+ "pregunta": "¿Perro es un objeto o una clase en: var p = new Perro();?",
+ "respuesta": "Perro es la clase y p referencia al objeto."
+}

@@ -1,0 +1,23 @@
+{
+ "titulo": "Matrices, listas y diccionarios",
+ "partes": [
+  {
+   "titulo": "Matriz",
+   "texto": "Datos en filas y columnas, con índices desde 0.",
+   "codigo": "int[,] m = { {1, 2}, {3, 4} };\nConsole.WriteLine(m[1, 0]);   // 3"
+  },
+  {
+   "titulo": "List",
+   "texto": "Como un vector, pero puede crecer.",
+   "codigo": "var nombres = new List<string>();\nnombres.Add(\"Ana\");\nConsole.WriteLine(nombres.Count);   // 1"
+  },
+  {
+   "titulo": "Dictionary",
+   "texto": "Guarda pares clave y valor.",
+   "codigo": "var notas = new Dictionary<string, int>();\nnotas[\"Ana\"] = 9;"
+  }
+ ],
+ "error": "Usar Length en una lista: es Count.",
+ "pregunta": "¿qué índice tiene el primer elemento de una lista?",
+ "respuesta": "El 0."
+}

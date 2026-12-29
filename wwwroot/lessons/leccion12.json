@@ -1,0 +1,23 @@
+{
+ "titulo": "Herencia, interfaces y polimorfismo",
+ "partes": [
+  {
+   "titulo": "Herencia",
+   "texto": "Una clase hija recibe lo que tiene la clase padre.",
+   "codigo": "class Animal { public void Comer() { } }\nclass Perro : Animal { }"
+  },
+  {
+   "titulo": "Polimorfismo",
+   "texto": "virtual permite que la hija cambie un método con override.",
+   "codigo": "class Animal\n{\n    public virtual string Sonido() => \"...\";\n}\nclass Gato : Animal\n{\n    public override string Sonido() => \"Miau\";\n}"
+  },
+  {
+   "titulo": "Interfaz",
+   "texto": "Indica qué métodos debe tener una clase.",
+   "codigo": "interface IVolador { void Volar(); }\nclass Ave : IVolador\n{\n    public void Volar() { }\n}"
+  }
+ ],
+ "error": "Poner override sin que el método del padre sea virtual o abstract.",
+ "pregunta": "¿puede una clase heredar de dos clases en C#?",
+ "respuesta": "No, pero sí puede implementar varias interfaces."
+}

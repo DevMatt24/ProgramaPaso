@@ -1,0 +1,110 @@
+[
+ {
+  "id": "poo-001",
+  "topic": "Clases",
+  "level": 11,
+  "prompt": "¿Qué es una clase?",
+  "code": "",
+  "explanation": "Define datos y comportamientos.",
+  "options": [
+   "Un molde para crear objetos",
+   "Una variable numérica",
+   "Un tipo de bucle"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "poo-002",
+  "topic": "Objetos",
+  "level": 11,
+  "prompt": "Completá para crear el objeto.",
+  "code": "Alumno a = ___ Alumno();",
+  "explanation": "new crea la instancia.",
+  "type": "fill",
+  "answers": [
+   "new"
+  ]
+ },
+ {
+  "id": "poo-003",
+  "topic": "Constructores",
+  "level": 11,
+  "prompt": "¿Cuándo se ejecuta el constructor?",
+  "code": "",
+  "explanation": "Sirve para inicializar.",
+  "options": [
+   "Al crear el objeto",
+   "Al borrar el objeto",
+   "Al terminar el programa"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "poo-004",
+  "topic": "Constructores",
+  "level": 11,
+  "prompt": "¿Qué nombre lleva el constructor de la clase Auto?",
+  "code": "",
+  "explanation": "Se llama igual que la clase y no tiene tipo de retorno.",
+  "options": [
+   "Auto",
+   "Nuevo",
+   "Main"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "poo-005",
+  "topic": "Encapsulamiento",
+  "level": 11,
+  "prompt": "¿Desde dónde se accede a un campo private?",
+  "code": "",
+  "explanation": "Así se protege el dato.",
+  "options": [
+   "Desde la misma clase",
+   "Desde cualquier clase",
+   "Solo desde Main"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "poo-006",
+  "topic": "Propiedades",
+  "level": 11,
+  "prompt": "Completá la propiedad.",
+  "code": "public string Nombre { get; ___; }",
+  "explanation": "get lee y set asigna.",
+  "type": "fill",
+  "answers": [
+   "set"
+  ]
+ },
+ {
+  "id": "poo-007",
+  "topic": "Objetos",
+  "level": 11,
+  "prompt": "¿Qué imprime?",
+  "code": "class C { public int N; }\n// en Main:\nvar a = new C();\nvar b = a;\nb.N = 5;\nConsole.WriteLine(a.N);",
+  "explanation": "a y b apuntan al mismo objeto.",
+  "options": [
+   "5",
+   "0",
+   "Error"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "poo-008",
+  "topic": "Métodos",
+  "level": 11,
+  "prompt": "¿Qué significa static en un método?",
+  "code": "",
+  "explanation": "Pertenece a la clase.",
+  "options": [
+   "Se llama desde la clase, sin crear un objeto",
+   "No devuelve nada",
+   "No se puede llamar"
+  ],
+  "correct": 0
+ }
+]

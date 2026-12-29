@@ -1,0 +1,108 @@
+[
+ {
+  "id": "her-001",
+  "topic": "Herencia",
+  "level": 12,
+  "prompt": "Completá para que Perro herede de Animal.",
+  "code": "class Perro ___ Animal { }",
+  "explanation": "En C# se usan dos puntos.",
+  "type": "fill",
+  "answers": [
+   ":"
+  ]
+ },
+ {
+  "id": "her-002",
+  "topic": "Herencia",
+  "level": 12,
+  "prompt": "¿Qué recibe la clase hija?",
+  "code": "",
+  "explanation": "Así se reutiliza código.",
+  "options": [
+   "Los miembros accesibles del padre",
+   "Solo el nombre",
+   "Nada"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "her-003",
+  "topic": "Polimorfismo",
+  "level": 12,
+  "prompt": "Completá en la clase hija.",
+  "code": "public ___ string Sonido() => \"Guau\";",
+  "explanation": "override reemplaza el método virtual.",
+  "type": "fill",
+  "answers": [
+   "override"
+  ]
+ },
+ {
+  "id": "her-004",
+  "topic": "Polimorfismo",
+  "level": 12,
+  "prompt": "¿Qué imprime?",
+  "code": "class A { public virtual string S() => \"A\"; }\nclass B : A { public override string S() => \"B\"; }\n// en Main:\nA x = new B();\nConsole.WriteLine(x.S());",
+  "explanation": "Se usa el método del objeto real.",
+  "options": [
+   "B",
+   "A",
+   "Error"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "her-005",
+  "topic": "Interfaces",
+  "level": 12,
+  "prompt": "¿Qué define una interfaz?",
+  "code": "",
+  "explanation": "Es un contrato.",
+  "options": [
+   "Qué métodos debe ofrecer una clase",
+   "Un bucle",
+   "Un tipo de dato numérico"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "her-006",
+  "topic": "Clases abstractas",
+  "level": 12,
+  "prompt": "¿Se puede hacer new de una clase abstract?",
+  "code": "",
+  "explanation": "Sirve como base para otras.",
+  "options": [
+   "No",
+   "Sí, siempre",
+   "Solo en Main"
+  ],
+  "correct": 0
+ },
+ {
+  "id": "her-007",
+  "topic": "Herencia",
+  "level": 12,
+  "prompt": "Completá para llamar al constructor del padre.",
+  "code": "public Perro(string n) : ___(n) { }",
+  "explanation": "base se refiere a la clase padre.",
+  "type": "fill",
+  "answers": [
+   "base"
+  ]
+ },
+ {
+  "id": "her-008",
+  "topic": "Accesos",
+  "level": 12,
+  "prompt": "¿Qué permite protected?",
+  "code": "",
+  "explanation": "Está entre private y public.",
+  "options": [
+   "Acceso en la clase y sus hijas",
+   "Acceso desde cualquier lado",
+   "Ningún acceso"
+  ],
+  "correct": 0
+ }
+]
