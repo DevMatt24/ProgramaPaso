@@ -6,7 +6,8 @@ public record LevelInfo(int Number, string Name, string Icon, string Title, bool
 public static class Curriculum
 {
     // Subí este número a medida que agregues nivelN.json
-    public const int AvailableLevels = 9;
+
+    public const int AvailableLevels = 12;
 
     public static readonly LevelInfo[] Levels =
     {
@@ -19,5 +20,8 @@ public static class Curriculum
         new(7, "Cadenas", "\" \"", "Trim, ToLower, Contains, Substring, Split", true),
         new(8, "Depuración", "{!}", "Encontrar y corregir errores", true),
         new(9, "Integrador", "</>", "Corregir y escribir código como en el parcial", true),
+        new(10, "Colecciones", "[,]", "Matrices, listas y diccionarios", true),
+        new(11, "Clases", "{ }", "Objetos, constructores y encapsulamiento", true),
+        new(12, "Herencia", "A:B", "Herencia, polimorfismo e interfaces", true),
     };
 }
