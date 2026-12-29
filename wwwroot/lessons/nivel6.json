@@ -1,0 +1,23 @@
+{
+  "titulo": "Vectores",
+  "partes": [
+    {
+      "titulo": "Declaración e índices",
+      "texto": "Un vector guarda varios datos del mismo tipo. El primer índice es 0.",
+      "codigo": "int[] notas = { 7, 9, 4 };\nConsole.WriteLine(notas[0]);      // 7\nConsole.WriteLine(notas.Length);  // 3"
+    },
+    {
+      "titulo": "Recorrer, buscar y contar",
+      "texto": "Con un for se revisa posición por posición.",
+      "codigo": "int aprobados = 0;\nfor (int i = 0; i < notas.Length; i++)\n    if (notas[i] >= 6) aprobados++;   // 2"
+    },
+    {
+      "titulo": "Vectores paralelos",
+      "texto": "La misma posición relaciona datos de dos vectores.",
+      "codigo": "string[] nombres = { \"Ana\", \"Luis\" };\nint[] edades = { 20, 25 };\n// Ana tiene edades[0]"
+    }
+  ],
+  "error": "Usar i <= notas.Length: la última vuelta se sale del vector.",
+  "pregunta": "¿cuál es el último índice de un vector de 5 elementos?",
+  "respuesta": "4, porque se empieza a contar desde 0."
+}

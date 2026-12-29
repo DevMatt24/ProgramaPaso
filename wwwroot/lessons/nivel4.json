@@ -1,0 +1,23 @@
+{
+  "titulo": "Contadores, acumuladores y banderas",
+  "partes": [
+    {
+      "titulo": "Contador",
+      "texto": "Cuenta cuántas veces pasa algo.",
+      "codigo": "int pares = 0;\nfor (int i = 1; i <= 10; i++)\n    if (i % 2 == 0) pares++;   // 5"
+    },
+    {
+      "titulo": "Acumulador",
+      "texto": "Va sumando valores. Se inicia antes del bucle.",
+      "codigo": "int suma = 0;\nfor (int i = 1; i <= 4; i++)\n    suma += i;   // 10"
+    },
+    {
+      "titulo": "Bandera",
+      "texto": "Un bool que recuerda si algo ocurrió.",
+      "codigo": "bool hayNegativo = false;\nforeach (int n in new[] { 3, -1, 8 })\n    if (n < 0) hayNegativo = true;"
+    }
+  ],
+  "error": "Declarar el acumulador dentro del bucle: se reinicia en cada vuelta.",
+  "pregunta": "¿con qué valor se inicia un acumulador de multiplicación?",
+  "respuesta": "Con 1, porque con 0 el resultado siempre sería 0."
+}

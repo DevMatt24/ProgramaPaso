@@ -1,0 +1,23 @@
+{
+  "titulo": "Bucles",
+  "partes": [
+    {
+      "titulo": "for",
+      "texto": "Conviene cuando sabés cuántas veces repetir.",
+      "codigo": "for (int i = 1; i <= 3; i++)\n    Console.WriteLine(i);   // 1, 2, 3"
+    },
+    {
+      "titulo": "while",
+      "texto": "Repite mientras la condición sea verdadera. Sirve para validar datos.",
+      "codigo": "int n = int.Parse(Console.ReadLine()!);\nwhile (n < 0)\n    n = int.Parse(Console.ReadLine()!);"
+    },
+    {
+      "titulo": "break y continue",
+      "texto": "break sale del bucle; continue salta a la vuelta siguiente.",
+      "codigo": "for (int i = 1; i <= 5; i++)\n{\n    if (i == 2) continue;\n    if (i == 4) break;\n    Console.WriteLine(i);   // 1, 3\n}"
+    }
+  ],
+  "error": "Olvidar cambiar la variable de la condición: el while no termina nunca.",
+  "pregunta": "¿cuántas veces repite for (int i = 0; i < 4; i++)?",
+  "respuesta": "4 veces: con i igual a 0, 1, 2 y 3."
+}

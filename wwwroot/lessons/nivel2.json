@@ -1,0 +1,23 @@
+{
+  "titulo": "Condiciones",
+  "partes": [
+    {
+      "titulo": "if, else if y else",
+      "texto": "Ejecutan un bloque según se cumpla una condición. Se evalúan de arriba hacia abajo y entra solo en la primera verdadera.",
+      "codigo": "if (nota >= 7) Console.WriteLine(\"Aprobado\");\nelse if (nota >= 4) Console.WriteLine(\"Recupera\");\nelse Console.WriteLine(\"Desaprobado\");"
+    },
+    {
+      "titulo": "Operadores lógicos",
+      "texto": "&& exige que ambas sean verdaderas, || que al menos una lo sea y ! invierte el valor.",
+      "codigo": "bool entra = edad >= 18 && tieneEntrada;\nbool finde = dia == 6 || dia == 7;\nbool cerrado = !abierto;"
+    },
+    {
+      "titulo": "switch",
+      "texto": "Sirve para comparar una variable contra varios valores.",
+      "codigo": "switch (opcion)\n{\n    case 1: Console.WriteLine(\"Jugar\"); break;\n    case 2: Console.WriteLine(\"Salir\"); break;\n    default: Console.WriteLine(\"No válida\"); break;\n}"
+    }
+  ],
+  "error": "Poner ; después del if: el bloque se ejecuta siempre.",
+  "pregunta": "si x vale 5, ¿es verdadero x > 3 && x < 5?",
+  "respuesta": "No: 5 no es menor que 5, así que la segunda parte es falsa."
+}

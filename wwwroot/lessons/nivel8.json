@@ -1,0 +1,23 @@
+{
+  "titulo": "Depuración",
+  "partes": [
+    {
+      "titulo": "Errores de sintaxis",
+      "texto": "Impiden compilar: falta un ; o una llave.",
+      "codigo": "int x = 5    // falta ;"
+    },
+    {
+      "titulo": "Errores de ejecución",
+      "texto": "Compila, pero falla al correr.",
+      "codigo": "int[] v = new int[2];\nv[2] = 1;   // índice fuera de rango"
+    },
+    {
+      "titulo": "Errores de lógica",
+      "texto": "No hay mensaje, pero el resultado está mal. Probá con valores chicos y seguí las variables.",
+      "codigo": "int a = 4, b = 6;\nint promedio = a + b / 2;     // 7, mal\nint correcto = (a + b) / 2;   // 5"
+    }
+  ],
+  "error": "Cambiar varias cosas a la vez: después no sabés cuál lo arregló.",
+  "pregunta": "si el programa compila pero muestra un total equivocado, ¿qué tipo de error es?",
+  "respuesta": "Un error de lógica."
+}

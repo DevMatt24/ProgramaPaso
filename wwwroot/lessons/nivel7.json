@@ -1,0 +1,23 @@
+{
+  "titulo": "Cadenas",
+  "partes": [
+    {
+      "titulo": "Normalizar",
+      "texto": "Trim quita espacios de los extremos; ToLower y ToUpper cambian mayúsculas. Devuelven un texto nuevo.",
+      "codigo": "string s = \"  Hola \";\ns = s.Trim().ToLower();   // \"hola\""
+    },
+    {
+      "titulo": "Buscar y cortar",
+      "texto": "Contains dice si aparece, IndexOf da la posición y Substring extrae una parte.",
+      "codigo": "string p = \"programa\";\np.Contains(\"gra\");     // true\np.IndexOf(\"g\");        // 3\np.Substring(0, 3);     // \"pro\""
+    },
+    {
+      "titulo": "Split",
+      "texto": "Divide un texto en un vector.",
+      "codigo": "string[] partes = \"rojo,verde\".Split(',');\n// partes[1] es \"verde\""
+    }
+  ],
+  "error": "Escribir s.Trim(); sin guardar el resultado: s no cambia.",
+  "pregunta": "¿qué devuelve \"Casa\".IndexOf(\"c\")?",
+  "respuesta": "-1, porque distingue mayúsculas y solo hay una C mayúscula."
+}

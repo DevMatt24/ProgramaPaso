@@ -1,0 +1,23 @@
+{
+  "titulo": "Métodos",
+  "partes": [
+    {
+      "titulo": "Declarar y llamar",
+      "texto": "Un método agrupa instrucciones con un nombre para reutilizarlas.",
+      "codigo": "static void Saludar()\n{\n    Console.WriteLine(\"Hola\");\n}\n\nSaludar();"
+    },
+    {
+      "titulo": "Parámetros y retorno",
+      "texto": "Recibe datos y puede devolver un resultado con return. void significa que no devuelve nada.",
+      "codigo": "static int Sumar(int a, int b)\n{\n    return a + b;\n}\n\nint total = Sumar(2, 3);   // 5"
+    },
+    {
+      "titulo": "Ámbito",
+      "texto": "Una variable declarada dentro de un método solo existe ahí.",
+      "codigo": "static void Probar()\n{\n    int x = 1;   // no se puede usar afuera\n}"
+    }
+  ],
+  "error": "Llamar al método y no guardar ni usar lo que devuelve.",
+  "pregunta": "¿qué devuelve Sumar(Sumar(1, 2), 4)?",
+  "respuesta": "7: primero Sumar(1, 2) da 3 y después 3 + 4."
+}
