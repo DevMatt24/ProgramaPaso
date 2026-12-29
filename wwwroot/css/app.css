@@ -421,3 +421,13 @@ a.card:hover { transform: translateY(-2px); border-color: var(--accent); backgro
     .nav { flex-direction:row; justify-content:flex-start; gap:var(--s3); font-size:.95rem; }
     .panel { padding:var(--s5) var(--s5) var(--s6) 0; align-self:start; }
 }
+
+.dash .level { display: flex; flex-direction: column; }
+.dash .level .card { flex: 1; height: auto; }
+.lesson-link {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 44px; margin-top: 8px;
+    border: 1px solid var(--line); border-radius: 12px;
+    color: var(--accent); font-weight: 600; text-decoration: none;
+}
+.lesson-link:hover { background: var(--card-2); }

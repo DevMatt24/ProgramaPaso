@@ -29,7 +29,7 @@
             <h1>Seguí tu camino</h1>
             <p>Completaste @_passed de @Curriculum.AvailableLevels niveles. Aprobá con @ProgressService.PassMark o más para abrir el siguiente.</p>
             <a class="cta" href="quiz/@_next">@_ctaText</a>
-            <a class="link-btn" href="leccion/1">Ver la lección de Variables</a>
+        
         </section>
 
         <h2 class="section" id="niveles">Niveles</h2>
@@ -68,6 +68,10 @@
                             </div>
                         </div>
                     </a>
+                    @if (l.Number is 1)
+                    {
+                        <a class="lesson-link" href="leccion/@l.Number">📖 Ver lección de @l.Name</a>
+                    }
                 </li>
             }
         </ol>
