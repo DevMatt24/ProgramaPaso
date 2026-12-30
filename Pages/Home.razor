@@ -7,12 +7,20 @@
 
 <PageTitle>ProgramaPaso · Aprendé C#</PageTitle>
 
+<style>
+    .dash .level { display: flex; flex-direction: column; }
+    .dash .level .card { flex: 1; height: auto; }
+    .lesson-link { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; color: var(--accent); font-weight: 600; text-decoration: none; }
+    .lesson-link:hover { background: var(--card-2); }
+</style>
+
 <div class="screen dash">
     <nav class="side" aria-label="Menú principal">
         <div class="brand-box">ProgramaPaso</div>
-        <a class="nav on" href="" aria-current="page"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Inicio</span></a>
-        <a class="nav" href="#niveles"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Niveles</span></a>
-        <a class="nav" href="#progreso"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-6"/></svg><span>Progreso</span></a>
+        <a class="nav on" href="" aria-current="page"><span>Inicio</span></a>
+        <a class="nav" href="compilador"><span>Compilador</span></a>
+        <a class="nav" href="repaso"><span>Repaso</span></a>
+        <a class="nav" href="glosario"><span>Glosario</span></a>
     </nav>
 
     <main class="main">
@@ -29,10 +37,9 @@
             <h1>Seguí tu camino</h1>
             <p>Completaste @_passed de @Curriculum.AvailableLevels niveles. Aprobá con @ProgressService.PassMark o más para abrir el siguiente.</p>
             <a class="cta" href="quiz/@_next">@_ctaText</a>
-        
         </section>
 
-        <h2 class="section" id="niveles">Niveles</h2>
+        <h2 class="section">Niveles</h2>
         <ol class="levels">
             @foreach (var l in Curriculum.Levels)
             {
@@ -41,6 +48,7 @@
                 var done = unlocked && best >= ProgressService.PassMark;
                 var current = unlocked && !done && l.Number == _next;
                 var cls = !unlocked ? "locked" : done ? "done" : current ? "current" : "open";
+                var state = done ? "✓ Completado" : !unlocked ? "Bloqueado" : current ? "En curso" : "Disponible";
 
                 <li class="level @cls">
                     <a class="card" href="@(unlocked ? $"quiz/{l.Number}" : null)">
@@ -48,47 +56,28 @@
                         <div class="level-main">
                             <div class="level-name">@l.Name</div>
                             <p class="level-desc">@l.Title</p>
-                            <div class="state">
-                                @if (done)
-                                {
-                                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg><span>Completado</span>
-                                }
-                                else if (!unlocked)
-                                {
-                                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></svg><span>@(l.Available ? "Bloqueado" : "Pronto")</span>
-                                }
-                                else
-                                {
-                                    <span>@(current ? "En curso" : "Disponible")</span>
-                                }
-                            </div>
+                            <div class="state">@state</div>
                             <div class="mini-row">
                                 <div class="mini"><span style="width:@(Math.Max(best, 0))%"></span></div>
                                 <small>@(best >= 0 ? $"Mejor: {best}/100" : "Sin intentos")</small>
                             </div>
                         </div>
                     </a>
-                    @if (l.Number <= 8)
+                    @if (l.Number != 9)
                     {
-                        <a class="lesson-link" href="leccion/@l.Number">📖 Ver lección de @l.Name</a>
+                        <a class="lesson-link" href="leccion/@l.Number">Ver lección de @l.Name</a>
                     }
                 </li>
             }
         </ol>
     </main>
 
-    <aside class="panel" id="progreso">
+    <aside class="panel">
         <h2 class="section">Tu progreso</h2>
-        <div class="progress">
-            <div class="track" role="progressbar" aria-label="Niveles completados" aria-valuemin="0" aria-valuemax="@Curriculum.AvailableLevels" aria-valuenow="@_passed">
-                <div class="fill" style="width:@(_passed * 100 / Curriculum.AvailableLevels)%"></div>
-            </div>
-            <b>@_passed/@Curriculum.AvailableLevels</b>
-        </div>
         <dl>
+            <dt>Niveles completados</dt><dd>@_passed de @Curriculum.AvailableLevels</dd>
             <dt>XP (suma de puntajes)</dt><dd>@_xp</dd>
             <dt>Estrellas</dt><dd>@_stars de @(Curriculum.AvailableLevels * 3)</dd>
-            <dt>Niveles perfectos</dt><dd>@_perfect</dd>
         </dl>
     </aside>
 </div>
@@ -96,7 +85,7 @@
 @code {
     private readonly Dictionary<int, int> _best = new();
     private readonly HashSet<int> _unlocked = new();
-    private int _next = 1, _passed, _xp, _stars, _perfect;
+    private int _next = 1, _passed, _xp, _stars;
     private string _ctaText = "Empezar";
 
     protected override async Task OnInitializedAsync()
@@ -108,7 +97,6 @@
         {
             var best = _best[n] = await Progress.GetBestAsync(n);
             if (best >= ProgressService.PassMark) _passed++;
-            if (best >= 100) _perfect++;
             _xp += Math.Max(best, 0);
             _stars += best >= 100 ? 3 : best >= 85 ? 2 : best >= ProgressService.PassMark ? 1 : 0;
 

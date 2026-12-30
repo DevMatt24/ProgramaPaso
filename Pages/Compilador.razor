@@ -1,0 +1,68 @@
+@page "/compilador"
+@implements IDisposable
+@using ProgramaPaso.Services
+@inject IJSRuntime JS
+
+<PageTitle>ProgramaPaso · Compilador</PageTitle>
+
+<style>
+.cp-box{display:flex;background:#0C1017;border:1px solid var(--line);border-radius:12px;font:14px/22px var(--mono);height:320px;flex:none}
+.cp-nums{padding:12px 8px;color:#6B7688;text-align:right;overflow:hidden;min-width:44px;white-space:pre}
+.cp-nums b{color:#fff;background:#B4434F;border-radius:4px;padding:0 4px}
+.cp-area{position:relative;flex:1;min-width:0}
+.cp-area pre,.cp-area textarea{position:absolute;inset:0;margin:0;padding:12px;border:0;font:inherit;white-space:pre;overflow:auto;tab-size:4;letter-spacing:0}
+.cp-area pre{color:#F1F3F7;pointer-events:none;overflow:hidden}
+.cp-area textarea{background:transparent;color:transparent;caret-color:#fff;resize:none;width:100%;height:100%}
+.k{color:#C3A6FF}.t{color:#6FD3C7}.s{color:#A8D58A}.n{color:#F0B673}.c{color:#7D899C;font-style:italic}.m{color:#82B4FF}
+.cp-out{background:#0C1017;color:#F1F3F7;border-radius:12px;padding:12px;min-height:80px;white-space:pre-wrap;font:14px var(--mono)}
+.cp-issue{border:1px solid var(--bad);border-radius:12px;padding:12px;margin-top:8px}
+.cp-issue button{min-height:44px;background:none;border:0;color:var(--accent);font-weight:700;cursor:pointer}
+.cp-help pre{background:#0C1017;color:#F1F3F7;padding:10px;border-radius:8px;overflow:auto}
+</style>
+
+<div class="screen">
+    <header class="q-head">
+        <div class="bar"><a class="back" href="" aria-label="Volver al inicio">‹</a></div>
+        <h1 class="prompt">Compilador C# de práctica</h1>
+    </header>
+    <div class="q-body" @ref="_root">
+        <div class="cp-box">
+            <div class="cp-nums" aria-hidden="true"></div>
+            <div class="cp-area">
+                <pre aria-hidden="true"></pre>
+                <textarea aria-label="Editor de código C#" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+            </div>
+        </div>
+        <div class="cp-issues" aria-live="polite"></div>
+        <label>Entrada para Console.ReadLine (un dato por línea)
+            <textarea class="fill-input cp-in" rows="2"></textarea>
+        </label>
+        <button class="cta cp-run">▶ Ejecutar</button>
+        <div class="cp-out" aria-live="polite">La salida aparece acá.</div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _root;
+    private DotNetObjectReference<Compilador>? _self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/compilador.js?v=2");
+        await module.InvokeVoidAsync("init", _root, _self);
+    }
+
+    [JSInvokable]
+    public List<Aviso> Revisar(string code) => CompiladorCSharp.Revisar(code);
+
+    [JSInvokable]
+    public async Task<Resultado> Ejecutar(string code, string input)
+    {
+        await Task.Delay(50);
+        return CompiladorCSharp.Ejecutar(code, input);
+    }
+
+    public void Dispose() => _self?.Dispose();
+}
