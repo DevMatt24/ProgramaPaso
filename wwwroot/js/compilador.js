@@ -1,12 +1,6 @@
 // Editor de práctica: colores, errores con ayuda y ejecución. Compila con Roslyn (CompiladorCSharp.cs).
 const KEY = 'pp_codigo';
-const DEMO = `// Escribí tu código y tocá Ejecutar
-int total = 0;
-for (int i = 1; i <= 5; i++)
-{
-    total += i;
-}
-Console.WriteLine($"La suma es {total}");`;
+const TPL = {"basico": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main(string[] args)\n    {\n        Console.WriteLine(\"Hola, mundo\");\n    }\n}\n", "metodos": "using System;\nusing System.Collections.Generic;\n\nclass Program\n{\n    static void Main(string[] args)\n    {\n        Saludar(\"Ana\");\n        Console.WriteLine(Sumar(2, 3));\n    }\n\n    static void Saludar(string nombre)\n    {\n        Console.WriteLine($\"Hola, {nombre}\");\n    }\n\n    static int Sumar(int a, int b)\n    {\n        return a + b;\n    }\n}\n", "poo": "using System;\nusing System.Collections.Generic;\n\nclass Animal\n{\n    public virtual string Sonido() => \"...\";\n}\n\nclass Perro : Animal\n{\n    public override string Sonido() => \"Guau\";\n}\n\nclass Program\n{\n    static void Main(string[] args)\n    {\n        var animales = new List<Animal> { new Perro(), new Animal() };\n        foreach (var a in animales)\n            Console.WriteLine(a.Sonido());\n    }\n}\n", "vacio": ""};
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const KW = /^(if|else|for|foreach|while|do|switch|case|default|break|continue|return|new|in|static|void|public|private|protected|class|virtual|override|abstract|interface|base|this|try|catch|const|true|false|null|using)$/;
@@ -27,6 +21,7 @@ export function paint(code) {
 
 // [códigos de error, explicación, mal, bien]
 const HELP = [
+    [/CS5001/, 'Todo programa necesita un punto de partida: el método Main. Tocá "Estructura básica".', '', ''],
     [/CS1002/, 'Falta un ; al final de la instrucción.', 'int x = 5', 'int x = 5;'],
     [/CS1513|CS1514|CS1026/, 'Falta cerrar o abrir una llave o un paréntesis.', 'if (x > 0 {', 'if (x > 0) {\n}'],
     [/CS0103/, 'Ese nombre no existe: declaralo o revisá cómo está escrito.', 'total = 5;', 'int total = 5;'],
@@ -67,12 +62,22 @@ export function init(root, net) {
     }
 
     let wait;
+    // Reemplaza el texto sin perder el Ctrl+Z
+    const insert = text => {
+        ed.focus();
+        if (!document.execCommand(text ? 'insertText' : 'delete', false, text)) { ed.setRangeText(text); update(); }
+    };
+    root.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => {
+        ed.select();
+        insert(TPL[b.dataset.tpl]);
+        out.textContent = 'La salida aparece acá. Con Ctrl + Z recuperás lo anterior.';
+    });
     function update() {
         pre.innerHTML = paint(ed.value);
         try { localStorage.setItem(KEY, ed.value); } catch { }
         show([]);
         clearTimeout(wait);
-        wait = setTimeout(async () => {
+        if (ed.value.trim()) wait = setTimeout(async () => {
             const code = ed.value;
             const list = await net.invokeMethodAsync('Revisar', code);
             if (code === ed.value) show(list);
@@ -82,14 +87,18 @@ export function init(root, net) {
     ed.oninput = update;
     ed.onscroll = sync;
     ed.onkeydown = e => {
-        if (e.key !== 'Tab' || e.shiftKey) return;
-        e.preventDefault();
-        ed.setRangeText('    ', ed.selectionStart, ed.selectionEnd, 'end');
-        update();
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('.cp-run').click(); }
+        else if (e.key === 'Enter') {
+            e.preventDefault();
+            const line = ed.value.slice(0, ed.selectionStart).split('\n').pop();
+            insert('\n' + line.match(/^ */)[0] + (line.trimEnd().endsWith('{') ? '    ' : ''));
+        }
+        else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('    '); }
     };
 
     $('.cp-run').onclick = async () => {
         clearTimeout(wait);
+        if (!ed.value.trim()) { out.textContent = 'Escribí código o elegí una estructura.'; return; }
         out.textContent = 'Compilando… la primera vez puede tardar.';
         try {
             const r = await net.invokeMethodAsync('Ejecutar', ed.value, $('.cp-in').value);
@@ -102,6 +111,6 @@ export function init(root, net) {
 
     let saved;
     try { saved = localStorage.getItem(KEY); } catch { }
-    ed.value = saved || DEMO;
+    ed.value = saved ?? TPL.basico;
     update();
 }
