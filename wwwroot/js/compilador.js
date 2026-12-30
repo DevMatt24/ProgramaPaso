@@ -96,18 +96,46 @@ export function init(root, net) {
         else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); insert('    '); }
     };
 
-    $('.cp-run').onclick = async () => {
-        clearTimeout(wait);
-        if (!ed.value.trim()) { out.textContent = 'Escribí código o elegí una estructura.'; return; }
-        out.textContent = 'Compilando… la primera vez puede tardar.';
+    const ask = $('.cp-ask'), field = $('.cp-in');
+    let program = '', inputs = [], seed = 0, busy = false;
+
+    // Se vuelve a ejecutar con los datos ya ingresados hasta que no falte ninguno
+    async function execute() {
+        if (busy) return;
+        busy = true;
         try {
-            const r = await net.invokeMethodAsync('Ejecutar', ed.value, $('.cp-in').value);
+            const r = await net.invokeMethodAsync('Ejecutar', program, inputs, seed);
             show(r.issues);
-            out.textContent = r.text || (r.issues.length ? 'Revisá el error marcado.' : 'Terminó sin mostrar nada.');
+            ask.hidden = !r.pideDato;
+            out.textContent = r.text || (r.issues.length ? 'Revisá el error marcado.' : r.pideDato ? '' : 'Terminó sin mostrar nada.');
+            out.scrollTop = out.scrollHeight;
+            if (r.pideDato) field.focus();
         } catch (e) {
+            ask.hidden = true;
             out.textContent = 'No se pudo ejecutar: ' + e.message;
         }
+        busy = false;
+    }
+
+    $('.cp-run').onclick = () => {
+        clearTimeout(wait);
+        if (!ed.value.trim()) { out.textContent = 'Escribí código o elegí una estructura.'; return; }
+        program = ed.value;
+        inputs = [];
+        seed = Math.floor(Math.random() * 1e9);
+        ask.hidden = true;
+        out.textContent = 'Compilando… la primera vez puede tardar.';
+        execute();
     };
+
+    const send = () => {
+        if (busy) return;
+        inputs.push(field.value);
+        field.value = '';
+        execute();
+    };
+    $('.cp-send').onclick = send;
+    field.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
 
     let saved;
     try { saved = localStorage.getItem(KEY); } catch { }

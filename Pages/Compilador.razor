@@ -25,6 +25,9 @@
 .k{color:#C3A6FF}.t{color:#6FD3C7}.s{color:#A8D58A}.n{color:#F0B673}.c{color:#7D899C;font-style:italic}.m{color:#82B4FF}
 .cp-out{background:#0C1017;color:#F1F3F7;border:1px solid var(--line);border-radius:0 0 10px 10px;padding:12px;min-height:140px;flex:1;overflow:auto;white-space:pre-wrap;font:14px var(--mono)}
 .cp-in{width:100%;box-sizing:border-box;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:14px var(--mono)}
+.cp-ask{display:flex;gap:8px;margin-top:8px}.cp-ask[hidden]{display:none}
+.cp-ask .cp-in{flex:1;min-height:44px;border:2px solid var(--accent)}
+.cp-send{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-weight:700}
 .cp-issue{border:1px solid var(--bad);border-radius:10px;padding:10px;margin-bottom:8px}
 .cp-issue button{min-height:44px;background:none;border:0;color:var(--accent);font-weight:700;cursor:pointer}
 .cp-help pre{background:#0C1017;color:#F1F3F7;padding:10px;border-radius:8px;overflow:auto}
@@ -55,11 +58,13 @@
             </div>
             <div class="cp-col cp-side">
                 <div class="cp-issues" aria-live="polite"></div>
-                <label for="cp-in">Entrada para ReadLine (un dato por línea)</label>
-                <textarea id="cp-in" class="cp-in" rows="3"></textarea>
                 <div class="cp-col" style="gap:0;flex:1">
                     <div class="cp-tab">Consola</div>
                     <div class="cp-out" aria-live="polite">La salida aparece acá.</div>
+                    <div class="cp-ask" hidden>
+                        <input class="cp-in" aria-label="Dato que pide el programa" placeholder="Escribí el dato y tocá Enter" autocomplete="off" autocapitalize="off" />
+                        <button type="button" class="cp-send">Enviar</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -74,7 +79,7 @@
     {
         if (!firstRender) return;
         _self = DotNetObjectReference.Create(this);
-        var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/compilador.js?v=3");
+        var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/compilador.js?v=4");
         await module.InvokeVoidAsync("init", _root, _self);
     }
 
@@ -82,10 +87,10 @@
     public List<Aviso> Revisar(string code) => CompiladorCSharp.Revisar(code);
 
     [JSInvokable]
-    public async Task<Resultado> Ejecutar(string code, string input)
+    public async Task<Resultado> Ejecutar(string code, string[] entradas, int semilla)
     {
         await Task.Delay(50);
-        return CompiladorCSharp.Ejecutar(code, input);
+        return CompiladorCSharp.Ejecutar(code, entradas, semilla);
     }
 
     public void Dispose() => _self?.Dispose();
