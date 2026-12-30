@@ -1,0 +1,175 @@
+@page "/repaso"
+@using System.Net.Http.Json
+@using ProgramaPaso.Domain
+@using ProgramaPaso.Services
+@inject IJSRuntime JS
+@inject HttpClient Http
+@inject QuestionBank Bank
+@inject ProgressService Progress
+
+<PageTitle>ProgramaPaso · Repaso</PageTitle>
+
+<style>
+    .rp-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .rp-tabs button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; }
+    .rp-tabs button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+</style>
+
+<div class="screen">
+    <header class="q-head">
+        <div class="bar"><a class="back" href="" aria-label="Volver al inicio">‹</a></div>
+        <h1 class="prompt">Repaso</h1>
+        <div class="rp-tabs">
+            <button class="@Marca("errores")" @onclick='() => Abrir("errores")'>Mis errores (@_items.Count)</button>
+            <button class="@Marca("mezcla")" @onclick='() => Abrir("mezcla")'>Repaso rápido</button>
+            <button class="@Marca("resumen")" @onclick='() => Abrir("resumen")'>Resúmenes</button>
+        </div>
+    </header>
+
+    <div class="q-body">
+        @if (_tab == "resumen")
+        {
+            @foreach (var l in _lecciones)
+            {
+                <details class="statement">
+                    <summary>@l.Titulo</summary>
+                    @foreach (var p in l.Partes)
+                    {
+                        <h4>@p.Titulo</h4>
+                        <p>@p.Texto</p>
+                        <pre class="code">@p.Codigo</pre>
+                    }
+                    <p><strong>Error común:</strong> @l.Error</p>
+                </details>
+            }
+        }
+        else if (Actual is { } e)
+        {
+            <p>Quedan @_cola.Count</p>
+            <p class="statement">@e.Prompt</p>
+            @if (!string.IsNullOrEmpty(e.Code))
+            {
+                <pre class="code">@e.Code</pre>
+            }
+            @if (_ver)
+            {
+                <div class="review">
+                    <h4>Respuesta correcta</h4>
+                    <pre class="code">@e.Answer</pre>
+                    <p>@e.Explanation</p>
+                </div>
+            }
+            else
+            {
+                <p>Pensá tu respuesta y después comprobala.</p>
+            }
+        }
+        else if (_tab == "errores")
+        {
+            <p>No tenés errores pendientes para hoy. Probá el repaso rápido.</p>
+            @if (_items.Count > 0)
+            {
+                <button class="link-btn" @onclick="Todas">Practicar las @_items.Count guardadas</button>
+            }
+        }
+        else
+        {
+            <p>Terminaste el repaso.</p>
+            <button class="link-btn" @onclick='() => Abrir("mezcla")'>Otra ronda</button>
+        }
+    </div>
+
+    @if (_tab != "resumen" && Actual is not null)
+    {
+        <footer class="q-foot">
+            @if (!_ver)
+            {
+                <button class="cta" @onclick="() => _ver = true">Ver respuesta</button>
+            }
+            else
+            {
+                <button class="cta" @onclick="() => Marcar(true)">La sabía</button>
+                <button class="link-btn" @onclick="() => Marcar(false)">No la sabía</button>
+            }
+        </footer>
+    }
+</div>
+
+@code {
+    private string _tab = "errores";
+    private List<ErrorItem> _items = new(), _cola = new();
+    private readonly List<Lesson> _lecciones = new();
+    private bool _ver;
+    private ErrorItem? Actual => _cola.FirstOrDefault();
+    private string Marca(string t) => _tab == t ? "on" : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _items = await Errores.Leer(JS);
+        _cola = _items.Where(i => i.Due <= DateTime.Today).ToList();
+    }
+
+    private void Todas() => _cola = _items.ToList();
+
+    private async Task Abrir(string tab)
+    {
+        _tab = tab;
+        _ver = false;
+        _cola = new();
+
+        if (tab == "errores")
+        {
+            _cola = _items.Where(i => i.Due <= DateTime.Today).ToList();
+        }
+        else if (tab == "mezcla")
+        {
+            var preguntas = new List<Question>();
+            for (int n = 1; n <= Curriculum.AvailableLevels; n++)
+            {
+                if (n > 1 && !await Progress.IsUnlockedAsync(n)) continue;
+                try { preguntas.AddRange((await Bank.GetLevelAsync(n)).Where(q => q.Type != "code")); }
+                catch (HttpRequestException) { }
+            }
+
+            _cola = preguntas.OrderBy(_ => Random.Shared.Next()).Take(10)
+                .Select(q => new ErrorItem(q.Prompt,
+                    q.Type == "bug" ? q.NumberedCode : q.Type == "order" ? "" : q.Code,
+                    q.CorrectText, q.Explanation, DateTime.Today, 0))
+                .ToList();
+        }
+        else if (_lecciones.Count == 0)
+        {
+            for (int n = 1; n <= Curriculum.AvailableLevels; n++)
+            {
+                if (n == 9) continue;
+                try
+                {
+                    var l = await Http.GetFromJsonAsync<Lesson>($"lessons/nivel{n}.json");
+                    if (l is not null) _lecciones.Add(l);
+                }
+                catch (HttpRequestException) { }
+            }
+        }
+    }
+
+    private async Task Marcar(bool sabia)
+    {
+        var e = Actual!;
+        _cola.RemoveAt(0);
+        _ver = false;
+
+        // En el repaso rápido solo se guardan las que no sabías
+        if (_tab == "mezcla" && sabia) return;
+
+        var guardado = _items.FirstOrDefault(i => i.Prompt == e.Prompt && i.Code == e.Code);
+        if (guardado is not null) _items.Remove(guardado);
+
+        if (!sabia) _items.Add(e with { Due = DateTime.Today.AddDays(1), Step = 0 });
+        else if (e.Step == 0) _items.Add(e with { Due = DateTime.Today.AddDays(7), Step = 1 });
+
+        await Errores.Escribir(JS, _items);
+    }
+
+    private record Part(string Titulo, string Texto, string Codigo);
+    private record Lesson(string Titulo, List<Part> Partes, string Error);
+}

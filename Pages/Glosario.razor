@@ -1,42 +1,181 @@
 @page "/glosario"
+@inject IJSRuntime JS
 
 <PageTitle>ProgramaPaso · Glosario</PageTitle>
+
+<style>
+    .gl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .gl-row button, .gl-opt { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; }
+    .gl-row button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .gl-opt { display: block; width: 100%; margin-top: 8px; text-align: left; }
+    .gl-opt.bien { border: 2px solid var(--ok); }
+    .gl-opt.mal { border: 2px solid var(--bad); }
+    .gl-card { border: 1px solid var(--line); border-radius: 12px; background: var(--card); padding: 12px; margin-bottom: 8px; }
+    .gl-card summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+</style>
 
 <div class="screen">
     <header class="q-head">
         <div class="bar"><a class="back" href="" aria-label="Volver al inicio">‹</a></div>
-        <h1 class="prompt">Glosario</h1>
-        <input class="fill-input" placeholder="Buscar una palabra" aria-label="Buscar" @bind="_texto" @bind:event="oninput" />
+        <h1 class="prompt">Glosario de C#</h1>
+        <div class="gl-row">
+            <button class="@(_jugando ? "" : "on")" @onclick="() => _jugando = false">Explorar</button>
+            <button class="@(_jugando ? "on" : "")" @onclick="Nueva">Practicar</button>
+        </div>
     </header>
+
     <div class="q-body">
-        @foreach (var (palabra, significado) in Terminos.Where(t => $"{t.Item1} {t.Item2}".Contains(_texto, StringComparison.OrdinalIgnoreCase)))
+        @if (_jugando)
         {
-            <details class="statement">
-                <summary>@palabra</summary>
-                <p>@significado</p>
-            </details>
+            <p>Aciertos: @_aciertos de @_total</p>
+            <p class="statement">@_actual!.Definicion</p>
+            @foreach (var o in _opciones)
+            {
+                <button class="gl-opt @Estado(o)" disabled="@(_elegido is not null)" @onclick="() => Elegir(o)">@o.Nombre</button>
+            }
+            @if (_elegido is not null)
+            {
+                <p role="status">@(_elegido == _actual ? "✓ ¡Correcto!" : $"✗ Era: {_actual.Nombre}")</p>
+                <pre class="code">@_actual.Ejemplo</pre>
+                <button class="cta" @onclick="Nueva">Siguiente</button>
+            }
+        }
+        else
+        {
+            <input class="fill-input" placeholder="Buscar: clase, bucle, lista…" aria-label="Buscar" @bind="_texto" @bind:event="oninput" />
+            <div class="gl-row">
+                @foreach (var c in Categorias)
+                {
+                    <button class="@(_cat == c ? "on" : "")" @onclick="() => _cat = c">@c</button>
+                }
+            </div>
+            <p>@_sabidos.Count de @Terminos.Length aprendidos · @Visibles.Count() resultados</p>
+            @foreach (var t in Visibles)
+            {
+                <details class="gl-card" @key="t.Nombre">
+                    <summary>@(_sabidos.Contains(t.Nombre) ? "✓ " : "")@t.Nombre · <small>@t.Categoria</small></summary>
+                    <p>@t.Definicion</p>
+                    <pre class="code">@t.Ejemplo</pre>
+                    <button class="link-btn" @onclick="() => Marcar(t.Nombre)">@(_sabidos.Contains(t.Nombre) ? "Volver a repasar" : "Ya lo aprendí")</button>
+                </details>
+            }
         }
     </div>
 </div>
 
 @code {
-    private string _texto = "";
-    private static readonly (string, string)[] Terminos =
+    private record Termino(string Categoria, string Nombre, string Definicion, string Ejemplo);
+
+    private const string Clave = "pp_glosario";
+    private string _texto = "", _cat = "Todos";
+    private bool _jugando;
+    private int _aciertos, _total;
+    private Termino? _actual, _elegido;
+    private List<Termino> _opciones = new();
+    private HashSet<string> _sabidos = new();
+
+    private static IEnumerable<string> Categorias => Terminos.Select(t => t.Categoria).Distinct().Prepend("Todos");
+
+    private IEnumerable<Termino> Visibles => Terminos.Where(t =>
+        (_cat == "Todos" || t.Categoria == _cat) &&
+        Simple($"{t.Nombre} {t.Definicion}").Contains(Simple(_texto)));
+
+    private static string Simple(string s) => s.ToLowerInvariant()
+        .Replace('á', 'a').Replace('é', 'e').Replace('í', 'i').Replace('ó', 'o').Replace('ú', 'u');
+
+    protected override async Task OnInitializedAsync()
     {
-        ("Variable", "Espacio con nombre que guarda un dato que puede cambiar."),
-        ("Tipo", "Indica qué clase de dato se guarda: int, double, string, bool."),
-        ("Condición", "Expresión que da true o false."),
-        ("Bucle", "Instrucciones que se repiten."),
-        ("Método", "Bloque de código con nombre que se puede reutilizar."),
-        ("Parámetro", "Dato que recibe un método."),
-        ("Vector", "Colección de tamaño fijo de un mismo tipo."),
-        ("Lista", "Colección que puede crecer o achicarse."),
-        ("Diccionario", "Colección de pares clave y valor."),
-        ("Clase", "Molde para crear objetos."),
-        ("Objeto", "Instancia creada a partir de una clase."),
-        ("Constructor", "Método especial que se ejecuta al crear un objeto."),
-        ("Herencia", "Una clase recibe miembros de otra."),
-        ("Interfaz", "Contrato con los métodos que una clase debe tener."),
-        ("Depurar", "Buscar y corregir errores."),
+        try
+        {
+            var s = await JS.InvokeAsync<string?>("localStorage.getItem", Clave);
+            if (!string.IsNullOrEmpty(s)) _sabidos = s.Split('|').ToHashSet();
+        }
+        catch { }
+    }
+
+    private async Task Marcar(string nombre)
+    {
+        if (!_sabidos.Remove(nombre)) _sabidos.Add(nombre);
+        try { await JS.InvokeVoidAsync("localStorage.setItem", Clave, string.Join('|', _sabidos)); }
+        catch { }
+    }
+
+    private void Nueva()
+    {
+        _jugando = true;
+        _elegido = null;
+        _opciones = Terminos.OrderBy(_ => Random.Shared.Next()).Take(4).ToList();
+        _actual = _opciones[Random.Shared.Next(4)];
+    }
+
+    private void Elegir(Termino t)
+    {
+        _elegido = t;
+        _total++;
+        if (t == _actual) _aciertos++;
+    }
+
+    private string Estado(Termino t) => _elegido is null ? "" : t == _actual ? "bien" : t == _elegido ? "mal" : "";
+
+    private static readonly Termino[] Terminos =
+    {
+        new("Básicos", "Variable", "Espacio con nombre que guarda un dato que puede cambiar.", "int edad = 20;"),
+        new("Básicos", "Constante", "Dato que no cambia después de declararse.", "const int Max = 10;"),
+        new("Básicos", "int", "Número entero.", "int n = 5;"),
+        new("Básicos", "double", "Número con decimales.", "double p = 2.5;"),
+        new("Básicos", "decimal", "Decimal de alta precisión, usado para dinero.", "decimal d = 9.99m;"),
+        new("Básicos", "string", "Texto entre comillas dobles.", "string s = \"Hola\";"),
+        new("Básicos", "char", "Un solo carácter, entre comillas simples.", "char c = 'A';"),
+        new("Básicos", "bool", "Solo puede ser true o false.", "bool ok = true;"),
+        new("Básicos", "var", "El compilador deduce el tipo a partir del valor.", "var x = 3;"),
+        new("Básicos", "Conversión", "Pasar un dato de un tipo a otro.", "int n = int.Parse(\"7\");"),
+        new("Básicos", "Interpolación", "Insertar variables dentro de un texto con $.", "$\"Edad: {edad}\""),
+        new("Básicos", "Operador módulo", "% devuelve el resto de una división.", "7 % 2 // 1"),
+        new("Básicos", "Comentario", "Texto que el compilador ignora.", "// nota"),
+        new("Control", "if / else", "Ejecuta un bloque según una condición.", "if (x > 0) { } else { }"),
+        new("Control", "switch", "Elige un camino según el valor de una variable.", "switch (op) { case 1: break; }"),
+        new("Control", "Operador ternario", "Un if corto que devuelve un valor.", "var r = x > 0 ? \"sí\" : \"no\";"),
+        new("Control", "for", "Bucle con contador.", "for (int i = 0; i < 3; i++) { }"),
+        new("Control", "while", "Repite mientras la condición sea verdadera.", "while (x < 10) x++;"),
+        new("Control", "do while", "Se ejecuta al menos una vez y después revisa la condición.", "do { x--; } while (x > 0);"),
+        new("Control", "foreach", "Recorre cada elemento de una colección.", "foreach (var n in lista) { }"),
+        new("Control", "break", "Sale del bucle.", "if (i == 3) break;"),
+        new("Control", "continue", "Salta a la siguiente vuelta.", "if (i == 2) continue;"),
+        new("Control", "Contador", "Variable que cuenta cuántas veces pasa algo.", "cont++;"),
+        new("Control", "Acumulador", "Variable que va sumando valores.", "total += precio;"),
+        new("Control", "Bandera", "bool que recuerda si algo ocurrió.", "bool hallado = false;"),
+        new("Métodos", "Método", "Bloque de código con nombre que se puede reutilizar.", "static void Saludar() { }"),
+        new("Métodos", "Parámetro", "Dato que un método declara recibir.", "void Ver(int n)"),
+        new("Métodos", "Argumento", "Valor concreto que se pasa al llamar.", "Ver(5);"),
+        new("Métodos", "return", "Termina el método y puede devolver un valor.", "return a + b;"),
+        new("Métodos", "void", "El método no devuelve nada.", "static void Main()"),
+        new("Métodos", "Ámbito", "Zona donde una variable existe.", "{ int x = 1; }"),
+        new("Métodos", "Sobrecarga", "Varios métodos con igual nombre y distintos parámetros.", "Sumar(int a) / Sumar(double a)"),
+        new("Métodos", "Recursión", "Un método que se llama a sí mismo, con un caso de corte.", "n <= 1 ? 1 : n * Fact(n - 1)"),
+        new("Colecciones", "Vector", "Colección de tamaño fijo de un mismo tipo.", "int[] v = new int[5];"),
+        new("Colecciones", "Índice", "Posición de un elemento; empieza en 0.", "v[0]"),
+        new("Colecciones", "Matriz", "Datos en filas y columnas.", "int[,] m = new int[2, 3];"),
+        new("Colecciones", "List", "Colección que puede crecer.", "var l = new List<int>();"),
+        new("Colecciones", "Dictionary", "Pares de clave y valor.", "var d = new Dictionary<string, int>();"),
+        new("Colecciones", "LINQ", "Consultas sobre colecciones.", "v.Where(n => n > 5).Sum()"),
+        new("Colecciones", "Lambda", "Función corta sin nombre.", "n => n * 2"),
+        new("POO", "Clase", "Molde para crear objetos.", "class Auto { }"),
+        new("POO", "Objeto", "Instancia creada a partir de una clase.", "var a = new Auto();"),
+        new("POO", "Campo", "Variable que pertenece a una clase.", "private int saldo;"),
+        new("POO", "Propiedad", "Acceso controlado a un dato con get y set.", "public int Edad { get; set; }"),
+        new("POO", "Constructor", "Se ejecuta al crear el objeto.", "public Auto(string m) { }"),
+        new("POO", "Encapsulamiento", "Ocultar datos y exponer solo lo necesario.", "private int clave;"),
+        new("POO", "Herencia", "Una clase recibe miembros de otra.", "class Gato : Animal { }"),
+        new("POO", "Polimorfismo", "La misma llamada se comporta distinto según el objeto.", "public override string Sonido()"),
+        new("POO", "Abstracta", "Clase base que no se puede instanciar.", "abstract class Figura { }"),
+        new("POO", "Interfaz", "Contrato con los miembros que una clase debe tener.", "interface IVolador { void Volar(); }"),
+        new("POO", "static", "Pertenece a la clase, no a un objeto.", "Math.Sqrt(9)"),
+        new("POO", "null", "Ausencia de objeto.", "string s = null;"),
+        new("Errores", "Error de sintaxis", "Código mal escrito; no compila.", "int x = 5"),
+        new("Errores", "Error de ejecución", "Compila, pero falla al correr.", "v[10] en un vector de 5"),
+        new("Errores", "Error de lógica", "Corre, pero el resultado está mal.", "a + b / 2"),
+        new("Errores", "Excepción", "Aviso de un error durante la ejecución.", "FormatException"),
+        new("Errores", "try / catch", "Intenta un código y captura sus errores.", "try { } catch (Exception e) { }"),
+        new("Errores", "Depurar", "Buscar y corregir errores paso a paso.", "Console.WriteLine(x);"),
     };
 }
