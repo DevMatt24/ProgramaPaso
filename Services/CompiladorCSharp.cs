@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace ProgramaPaso.Services;
 
 public record Aviso(string Id, int Line, string Message);
-public record Resultado(string Text, List<Aviso> Issues);
+public record Resultado(string Text, List<Aviso> Issues, bool PideDato = false);
 
 public static class CompiladorCSharp
 {
@@ -18,10 +18,22 @@ public static class CompiladorCSharp
         static class __PP
         {
             public static string[] Entrada = new string[0];
+            public static System.Action Pedir;
+            public static bool Falta;
             static int i, n;
-            public static string? Leer() => i < Entrada.Length ? Entrada[i++] : null;
+            public static string? Leer()
+            {
+                if (i < Entrada.Length)
+                {
+                    System.Console.WriteLine(Entrada[i]);
+                    return Entrada[i++];
+                }
+                if (!Falta) { Falta = true; Pedir(); }
+                throw new System.Exception("Falta un dato");
+            }
             public static void Paso()
             {
+                if (Falta) throw new System.Exception("Falta un dato");
                 if (++n > 1000000) throw new System.Exception("Demasiadas repeticiones: ¿bucle infinito?");
             }
         }
@@ -56,21 +68,23 @@ public static class CompiladorCSharp
     public static List<Aviso> Revisar(string code)
         => Errores(Compilar(CSharpSyntaxTree.ParseText(code)).GetDiagnostics());
 
-    public static Resultado Ejecutar(string code, string input)
+    public static Resultado Ejecutar(string code, string[] entradas, int semilla)
     {
         var tree = CSharpSyntaxTree.ParseText(code);
         var issues = Errores(Compilar(tree).GetDiagnostics());
         if (issues.Count > 0) return new("", issues);
 
-        var safe = CSharpSyntaxTree.Create((CSharpSyntaxNode)new Protector().Visit(tree.GetRoot()));
+        var safe = CSharpSyntaxTree.Create((CSharpSyntaxNode)new Protector(semilla).Visit(tree.GetRoot()));
         using var ms = new MemoryStream();
         var emit = Compilar(safe).Emit(ms);
         if (!emit.Success) return new("", Errores(emit.Diagnostics));
 
         var asm = Assembly.Load(ms.ToArray());
-        asm.GetType("__PP")!.GetField("Entrada")!.SetValue(null, input.Split('\n'));
-
         var salida = new StringWriter();
+        var corte = 0;
+        var ayuda = asm.GetType("__PP")!;
+        ayuda.GetField("Entrada")!.SetValue(null, entradas);
+        ayuda.GetField("Pedir")!.SetValue(null, (Action)(() => corte = salida.GetStringBuilder().Length));
         var anterior = Console.Out;
         Console.SetOut(salida);
         issues = new();
@@ -87,12 +101,19 @@ public static class CompiladorCSharp
         finally { Console.SetOut(anterior); }
 
         var text = salida.ToString();
+        if ((bool)ayuda.GetField("Falta")!.GetValue(null)!) return new(text[..corte], new(), true);
         return new(text.Length > 10000 ? text[..10000] + "…" : text, issues);
     }
 
     // Cuenta las repeticiones (evita que un bucle infinito cuelgue la página) y redirige ReadLine
-    private class Protector : CSharpSyntaxRewriter
+    private class Protector(int semilla) : CSharpSyntaxRewriter
     {
+        // Misma semilla en cada reejecución: los números al azar no cambian al ingresar un dato
+        public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node)
+            => node.Type.ToString() is "Random" or "System.Random" && node.ArgumentList?.Arguments.Count == 0
+                ? SyntaxFactory.ParseExpression($"new System.Random({semilla})").WithTriviaFrom(node)
+                : base.VisitObjectCreationExpression(node);
+
         private static StatementSyntax Guardia(StatementSyntax s)
             => SyntaxFactory.Block(SyntaxFactory.ParseStatement("global::__PP.Paso();"), s);
 
